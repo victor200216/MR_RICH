@@ -26,6 +26,16 @@
     <p class="welcome-status" id="welcome-status" role="status" aria-live="polite"></p>
   </div>
 </div>
+<script>
+  // Va aquí y no en Js/JavaScript.js para que el botón responda al primer toque,
+  // aunque el resto de la página todavía esté cargando. La música se inicia aparte.
+  document.getElementById('enter-with-music').addEventListener('click', function () {
+    var welcomeScreen = document.getElementById('welcome-screen');
+    welcomeScreen.classList.add('is-hidden');
+    document.body.classList.remove('welcome-active');
+    setTimeout(function () { welcomeScreen.hidden = true; }, 400);
+  });
+</script>
 
 <!-- NAV -->
 <header class="nav">

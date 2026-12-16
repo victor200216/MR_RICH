@@ -113,7 +113,6 @@ document.addEventListener("DOMContentLoaded", function() {
     const musicButton = document.getElementById('music-toggle-btn');
     const musicLabel = musicButton.querySelector('.music-toggle-label');
     const musicStatus = document.getElementById('music-status');
-    const welcomeScreen = document.getElementById('welcome-screen');
     const welcomeStatus = document.getElementById('welcome-status');
     const enterWithMusic = document.getElementById('enter-with-music');
     enterWithMusic.focus();
@@ -125,25 +124,19 @@ document.addEventListener("DOMContentLoaded", function() {
         musicButton.querySelector('[aria-hidden="true"]').textContent = isPlaying ? '⏸️' : '🎵';
     }
 
-    function closeWelcomeScreen() {
-        welcomeScreen.classList.add('is-hidden');
-        document.body.classList.remove('welcome-active');
-        window.setTimeout(() => {
-            welcomeScreen.hidden = true;
-        }, 400);
-    }
-
-    enterWithMusic.addEventListener('click', async () => {
-        enterWithMusic.disabled = true;
-        welcomeStatus.textContent = '';
-
+    // La bienvenida la cierra el script de index.html; aquí solo se intenta la música,
+    // para que, si tarda o el celular la bloquea, no deje al cliente por fuera.
+    enterWithMusic.addEventListener('click', () => {
         try {
-            await music.play();
-            closeWelcomeScreen();
+            const playAttempt = music.play();
+            if (playAttempt && typeof playAttempt.catch === 'function') {
+                playAttempt.catch(error => {
+                    updateMusicButton();
+                    console.warn('La música no se pudo iniciar; la página sigue sin música.', error);
+                });
+            }
         } catch (error) {
-            enterWithMusic.disabled = false;
-            welcomeStatus.textContent = 'No se pudo iniciar la música. Puedes intentarlo de nuevo o entrar sin música.';
-            console.error('No se pudo iniciar la música desde la pantalla de bienvenida.', error);
+            console.warn('La música no se pudo iniciar; la página sigue sin música.', error);
         }
     });
 
